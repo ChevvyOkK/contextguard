@@ -8,12 +8,16 @@ on:
 
 jobs:
   npm-wrapper-test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20  # package.json engines is >=18
       # No network/download here on purpose — that path was verified by
       # hand against a real release. This checks only the deterministic
       # platform-mapping logic, which is exactly what a CI run can do
