@@ -37,6 +37,15 @@ Windows (x86_64) — the same five targets `release.yml` cross-compiles on
 every tag. Anything else gets a clear "not supported, open an issue"
 message instead of a confusing failure.
 
+## What it touches
+
+- **Network:** only `github.com` release assets for this package's exact
+  version (the archive and its `.sha256` sidecar). A checksum mismatch or a
+  missing sidecar aborts before anything is extracted or run.
+- **Disk:** writes only to `~/.contextguard/bin/<version>/`. It never reads
+  your Claude Code transcripts; the real CLI does that, locally.
+- **Exit code:** whatever the real CLI returned is passed through unchanged.
+
 ## Releasing a new version
 
 This package's `version` must match a real, already-published CLI

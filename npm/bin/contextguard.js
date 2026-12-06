@@ -121,6 +121,14 @@ async function verifyChecksum(archivePath, assetUrl) {
   }
 }
 
+// The cache lives under the user's home directory, so the paths embedded in
+// the PowerShell command contain the Windows user name. A name such as
+// "O'Brien" would close the single-quoted literal early and break (or alter)
+// the command; PowerShell escapes a quote inside '...' by doubling it.
+function psQuote(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
 function extract(archivePath, destDir) {
   // Windows' own System32\tar.exe (bsdtar, 1803+) auto-detects .zip too —
   // but a developer running this via Git Bash, WSL-adjacent tooling, or
@@ -134,7 +142,7 @@ function extract(archivePath, destDir) {
   const result = isZip
     ? spawnSync(
         "powershell.exe",
-        ["-NoProfile", "-NonInteractive", "-Command", `Expand-Archive -LiteralPath '${archivePath}' -DestinationPath '${destDir}' -Force`],
+        ["-NoProfile", "-NonInteractive", "-Command", `Expand-Archive -LiteralPath ${psQuote(archivePath)} -DestinationPath ${psQuote(destDir)} -Force`],
         { stdio: "inherit" },
       )
     : spawnSync("tar", ["-xzf", archivePath, "-C", destDir], { stdio: "inherit" });
@@ -200,7 +208,7 @@ async function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { TARGETS, resolveTarget: resolveTargetForTest, parseSha256Sidecar, sha256File };
+  module.exports = { TARGETS, resolveTarget: resolveTargetForTest, parseSha256Sidecar, sha256File, psQuote };
 }
 
 // resolveTarget() above calls fail() -> process.exit() on a miss, which
