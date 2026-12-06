@@ -13,7 +13,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { TARGETS, resolveTarget, parseSha256Sidecar, sha256File } = require("./contextguard.js");
+const { TARGETS, resolveTarget, parseSha256Sidecar, sha256File, psQuote } = require("./contextguard.js");
 
 // The exact 5 combinations release.yml's build matrix produces — verified
 // against a real release (`gh release view v0.6.0 --json assets`), not
@@ -85,4 +85,10 @@ test("package.json's os/cpu restriction fields agree with what TARGETS actually 
   const arches = new Set(Object.keys(TARGETS).map((k) => k.split("-")[1]));
   assert.deepEqual(new Set(pkg.os), platforms);
   assert.deepEqual(new Set(pkg.cpu), arches);
+});
+
+test("psQuote doubles single quotes so a user name like O'Brien cannot break out of the PowerShell literal", () => {
+  assert.equal(psQuote("C:/Users/alice/a.zip"), "'C:/Users/alice/a.zip'");
+  assert.equal(psQuote("C:/Users/O'Brien/a.zip"), "'C:/Users/O''Brien/a.zip'");
+  assert.equal(psQuote("x'; Remove-Item -Recurse C:/ #"), "'x''; Remove-Item -Recurse C:/ #'");
 });
