@@ -6,7 +6,7 @@
     "contextguard": "bin/contextguard.js"
   },
   "scripts": {
-    "test": "node --test bin/"
+    "test": "node --test"
   },
   "files": [
     "bin"
